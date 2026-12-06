@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ログインしている MITSUTOYO アカウントだけが読み書きできます
+    match /{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == 'mitsutoyo@mitsutoyo.example.com';
+    }
+  }
+}
