@@ -286,9 +286,9 @@ function goTab(t){V.tab=t;if(t=='jobs')V.job=null;draw();scrollTo(0,0)}
 function openJob(id,jt){V.tab='jobs';V.job=id;V.jt=jt||'ov';V.ed=0;closeSh();draw();scrollTo(0,0)}
 function openMat(id){MJ=id;V.tab='mat';closeSh();draw();scrollTo(0,0)}
 function matPage(){
-  const L=jobL().sort((a,b)=>(!!a[1].done-!!b[1].done)),act=L.filter(([,j])=>!j.done);
-  if(!L.length)return '<div class="card">現場がまだありません。「現場」タブから登録すると、現場ごとに資材を管理できます。</div>';
-  if(!J(MJ))MJ=L[0][0];
+  const L0=jobL().sort((a,b)=>(!!a[1].done-!!b[1].done)),L=L0.filter(([i,j])=>!j.done||i==MJ),act=L0.filter(([,j])=>!j.done);
+  if(!L0.length)return '<div class="card">現場がまだありません。「現場」タブから登録すると、現場ごとに資材を管理できます。</div>';
+  if(!J(MJ))MJ=(act[0]||L0[0])[0];
   return `<div class="card f"><div class="w"><label>現場</label><select onchange="MJ=this.value;MQ='';draw()">${L.map(([i,j])=>`<option value="${i}"${i==MJ?' selected':''}>${esc(j.n)}${j.done?'（完了）':''}</option>`).join('')}</select></div></div>`+matView(MJ)}
 function back(){if(V.tab=='jobs'&&V.job){V.job=null;draw();scrollTo(0,0)}}
 document.getElementById('nv').onclick=e=>{const b=e.target.closest('[data-t]');if(b)goTab(b.dataset.t)};
@@ -310,18 +310,18 @@ function draw(){
 /* ---------- home ---------- */
 const hd=n=>{HD=fmt(add(prs(HD),n));draw()};
 function home(){
-  const d=prs(HD),ix=index(),act=active(HD),sl=staffL(),T=today(),L=ix[HD]||[];
+  const d=prs(HD),ix=index(),att=new Set((ix[HD]||[]).filter(x=>x.v!='off').map(x=>x.v)),act=jobL().filter(([id])=>att.has(id)),sl=staffL(),T=today(),L=ix[HD]||[];
   const working=new Set(L.filter(x=>x.v!='off').map(x=>x.p)),assigned=new Set(L.map(x=>x.p));
   const rdone=act.filter(([id])=>M.r[id+'_'+HD]).length;
   let h=`<div class="nv2"><button class="btn" onclick="hd(-1)">‹ 前日</button><b>${d.getMonth()+1}月${d.getDate()}日（${DW[d.getDay()]}）${HD==T?' <small>今日</small>':''}</b><button class="btn" onclick="hd(1)">翌日 ›</button></div>`;
   if(HD!=T)h+=`<button class="btn sm" style="margin-bottom:8px" onclick="HD=today();draw()">今日に戻る</button>`;
-  h+=`<div class="kp"><div><b>${act.length}</b><small>稼働現場</small></div><div><b>${working.size}</b><small>出勤</small></div><div><b>${sl.filter(([id])=>!assigned.has(id)).length}</b><small>未配置</small></div><div><b>${rdone}/${act.length}</b><small>日報</small></div></div>`;
+  h+=`<div class="kp"><div><b>${act.length}</b><small>出勤のある現場</small></div><div><b>${working.size}</b><small>出勤</small></div><div><b>${sl.filter(([id])=>!assigned.has(id)).length}</b><small>未配置</small></div><div><b>${rdone}/${act.length}</b><small>日報</small></div></div>`;
   if(!jobL().length)return h+`<div class="card"><b>はじめに</b><br>「現場」タブから現場を登録すると、工程・資材・配置・日報がまとまります。以前のアプリのデータは「設定」から取り込めます。<div class="bt"><button class="btn pri" onclick="goTab('jobs');editJob()">現場を登録</button></div></div>`;
   h+=act.length?act.map(([id,j])=>{const c=L.filter(x=>x.v==id),g=prog(SC(id)),fm=M.staff[j.f],rd=M.r[id+'_'+HD];
     return `<div class="card jc" style="border-left:5px solid ${col(j)}"><div class="row"><b onclick="openJob('${id}')" style="cursor:pointer">${esc(j.n)}</b>${tagS(id)}</div><small>${j.c?'元請：'+esc(j.c)+'　':''}${fm?'職長：'+esc(fm.n):'職長 未選任'}</small>
 <div class="crew">${c.length?c.map(x=>(roleAt(x.p,id)=='職長'?'★':'')+esc(x.n)).join('・'):'<span class="mut">この日の配置はありません</span>'}</div>
 <div class="pgr"><div class="pg"><i style="width:${g||0}%"></i></div><span>${g==null?'工程 未設定':'進捗 '+g+'%'}</span></div><div>${alChips(jobAl(id))}</div>
-<div class="bt"><button class="btn sm" onclick="rpt('${id}','${HD}')">${rd?'日報を見る':'日報を書く'}</button><button class="btn sm" onclick="openJob('${id}','sc')">工程</button><button class="btn sm" onclick="openMat('${id}')">資材</button></div></div>`}).join(''):'<div class="card">この日に稼働する現場はありません。</div>';
+<div class="bt"><button class="btn sm" onclick="rpt('${id}','${HD}')">${rd?'日報を見る':'日報を書く'}</button><button class="btn sm" onclick="openJob('${id}','sc')">工程</button><button class="btn sm" onclick="openMat('${id}')">資材</button></div></div>`}).join(''):'<div class="card">この日に出勤のある現場はありません。</div>';
   const off=L.filter(x=>x.v=='off').map(x=>esc(x.n)),free=sl.filter(([id])=>!assigned.has(id)).map(([,p])=>esc(p.n));
   h+=`<div class="card"><small>休み</small> ${off.join('、')||'なし'}<br><small>未配置</small> ${free.join('、')||'なし'}<div class="bt"><button class="btn sm" onclick="goWeek('${HD}')">この週の配置表を開く</button></div></div>`;
   return h}
@@ -616,7 +616,7 @@ function report(fixed){
   if(!RP.sid)return h+'<div class="card">現場がまだありません。「現場」タブから追加してください。</div>';
   const s=M.jobs[RP.sid],id=RP.sid+'_'+RP.d,r=RP.dirty&&RP.dr?RP.dr:(M.r[id]||{}),d=prs(RP.d),fm=M.staff[s.f];
   const crew=staffL().filter(([pid])=>{const x=M.a[pid+'_'+RP.d];return x&&(x.v==RP.sid||x.v2==RP.sid)}).map(([pid,p])=>{const ro=roleAt(pid,RP.sid);return esc(p.n)+(ro=='施工者'?'':'（'+ro+'）')});
-  h+=`<div class="card f">${fixed?'':`<div class="w"><label>現場</label><select onchange="RP.sid=this.value;RP.dirty=0;draw()">${L.map(([i,x])=>`<option value="${i}"${i==RP.sid?' selected':''}>${esc(x.n)}${x.done?'（完了）':''}</option>`).join('')}</select></div>`}<div class="w"><label>日付</label><input type="date" value="${RP.d}" onchange="if(this.value){RP.d=this.value;RP.dirty=0;draw()}"></div></div>`;
+  h+=`<div class="card f">${fixed?'':`<div class="w"><label>現場</label><select onchange="RP.sid=this.value;RP.dirty=0;draw()">${L.filter(([i,x])=>!x.done||i==RP.sid).map(([i,x])=>`<option value="${i}"${i==RP.sid?' selected':''}>${esc(x.n)}${x.done?'（完了）':''}</option>`).join('')}</select></div>`}<div class="w"><label>日付</label><input type="date" value="${RP.d}" onchange="if(this.value){RP.d=this.value;RP.dirty=0;draw()}"></div></div>`;
   h+=`<div class="card"><div class="row"><b>${esc(s.n)}</b><small>${d.getFullYear()}年${md(d).replace('/','月')}日（${DW[d.getDay()]}）</small></div><small>元請け：${esc(s.c||'未入力')}　職長：${fm?esc(fm.n):'未選任'}</small><div style="margin-top:6px"><small>作業員（配置より自動）</small><br>${crew.join('、')||'この日の配置はありません'}</div></div>`;
   h+=`<div class="card f" oninput="RP.dirty=1" onchange="RP.dirty=1"><div class="w"><label>天候</label><select id="rw"><option value="">未選択</option>${WX.map(x=>`<option${r.w==x?' selected':''}>${x}</option>`).join('')}</select></div>
 <div class="w"><button type="button" class="btn" style="width:100%" onclick="copyPrev()">同じ現場の前回の日報をコピー</button><small id="cpn"></small></div>
