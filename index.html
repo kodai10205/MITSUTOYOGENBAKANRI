@@ -139,7 +139,7 @@ td.dz{min-width:32px;padding:2px!important}
 .pf td{border:0;border-right:var(--bw,1px) solid #000;border-bottom:var(--bw,1px) solid #000;padding:0 1.2mm;text-align:left;vertical-align:middle;overflow:hidden;word-break:break-all;background:#fff}
 .pf td.lb{text-align:center;letter-spacing:0;white-space:nowrap;padding:0}
 .pf td.c{text-align:center}.pf td.np{padding:0}.pf td.r{text-align:right}.pf td.v{font-size:3.6mm}.pf td.vs{letter-spacing:0}.pf td.vs span{display:block;line-height:1.55}
-.pf td.vs .vsn{display:block;font-size:2.4mm;line-height:1.2;margin-top:1mm;white-space:nowrap;letter-spacing:-.1mm}
+.pf td .vsn{display:block;font-size:2.4mm;line-height:1.2;margin-top:1mm;white-space:nowrap;letter-spacing:-.1mm}
 .pf .pt{position:relative;height:9mm}
 .pf .ti{position:absolute;left:0;right:0;bottom:1.2mm;text-align:center;font-size:5.2mm;font-weight:600;letter-spacing:.12em;padding-left:.12em}
 .pf .co{position:absolute;right:0;bottom:1.2mm;font-size:5.2mm;font-weight:600}
@@ -649,7 +649,7 @@ function pfHTML(){const s=M.jobs[RP.sid]||{},id=RP.sid+'_'+RP.d,r=(RP.pv&&RP.dr)
   return `<div class="pf"><div class="pt"><span class="ti">工　事　日　報</span><span class="co">三豊工業株式会社</span></div>
 <div class="pb"><table>${cg([12.6,45.4,5.9,10,26.1])}<tr style="height:12mm"><td class="lb">年　月　日</td><td class="c">令和 <b>${d.getFullYear()-2018}</b> 年 <b>${d.getMonth()+1}</b> 月 <b>${d.getDate()}</b> 日（<b>${DW[d.getDay()]}</b>）</td><td class="lb">天候</td><td class="c">${esc(r.w||'')}</td><td class="lb">職　長　名</td></tr></table>
 <table>${cg([9.3,64.6,26.1])}<tr style="height:14mm"><td class="lb">工　事<br>名　称</td><td class="v"><div class="v2"><span>${esc(s.n||'')}</span><span class="sm">工事</span></div></td><td class="c">${fm?esc(fm.n):''}</td></tr></table>
-<table>${cg([13,87])}<tr><td class="lb vs">${vs('メモ書き欄')}<small class="vsn">（社長書き込み用）</small></td><td class="np">${ruled(r.memo||'',5,8.6)}</td></tr></table>
+<table>${cg([13,87])}<tr><td class="lb">メモ書き欄<small class="vsn">（社長書き込み用）</small></td><td class="np">${ruled(r.memo||'',5,8.6)}</td></tr></table>
 <table><tr><td class="lb" style="height:11mm">作　業　内　容</td></tr><tr><td class="np">${ruled(r.c||'',10,12)}</td></tr></table>
 <table>${cg([11.1,36.5,52.4])}<tr style="height:11mm"><td class="lb">元 請 名</td><td class="v">${esc(s.c||'')}</td><td class="v sm2">${esc(crew.join('、'))}</td></tr></table>
 <table>${cg([4.5,24.5,11.5,14,14,31.5])}<tr style="height:6mm"><td></td><td class="lb">品　　名</td><td class="lb">数　量</td><td class="lb">単　価</td><td class="lb">金　額</td><td class="lb">特記備考欄</td></tr>${ex.map((e,i)=>`<tr style="height:6.2mm">${i==0?`<td class="lb vs" rowspan="7">${vs('経費欄')}</td>`:''}<td class="v">${esc(e.n)}</td><td class="v r">${e.q===''||e.q==null?'':esc(String(e.q))}</td><td class="v r">${yen(e.u)}</td><td class="v r">${yen(amt(e.q,e.u))}</td>${i==0?`<td rowspan="7" class="np"><div class="rm">${rtxt(r.rem)}</div></td>`:''}</tr>`).join('')}</table></div></div>`}
