@@ -626,7 +626,7 @@ function report(fixed){
 ${exForm(r)}
 <div class="w"><label>特記備考欄</label><textarea id="rr" rows="3">${esc(r.rem||'')}</textarea><button type="button" class="btn sm" style="margin-top:6px" onclick="togRed('rr')">カーソルの行を赤字／黒字に切替</button></div>
 <div class="w"><button class="btn pri" style="width:100%" onclick="saveRpt()">${M.r[id]?'日報を更新':'日報を保存'}</button></div>
-<div class="w"><button class="btn" style="width:100%" onclick="openPv()">B5の書式で確認・印刷</button></div></div>`;
+<div class="w"><button class="btn" style="width:100%" onclick="openPv()">B5の書式で確認・印刷</button></div>${M.r[id]?`<div class="w"><button class="btn dng" style="width:100%" onclick="delRpt()">この日報を削除</button></div>`:''}</div>`;
   h+=`<h2>日報の一覧</h2><div class="card f"><div class="w"><input type="search" placeholder="日報を検索（日付・作業内容・メモ・現場名など）" value="${esc(RQ)}" oninput="RQ=this.value;upR()"></div><div><select onchange="RS=this.value;upR()">${[['new','日付が新しい順'],['old','日付が古い順'],['cost','経費が多い順']].map(([v,t])=>`<option value="${v}"${RS==v?' selected':''}>${t}</option>`).join('')}</select></div>${fixed?'<div></div>':`<div><select onchange="RA=this.value=='1';upR()"><option value="0"${RA?'':' selected'}>この現場</option><option value="1"${RA?' selected':''}>すべての現場</option></select></div>`}</div><div id="rlist">${rhist(fixed)}</div>`;
   return h}
 function upR(){const e=$('rlist');if(e)e.innerHTML=rhist(V.tab=='jobs'?V.job:null)}
@@ -637,6 +637,9 @@ function rhist(fixed){const q=RQ.trim().toLowerCase(),all=fixed?false:RA;let a=O
   return a.slice(0,100).map(([,v])=>{const dd=prs(v.d);return `<button class="card hb" onclick="RP.sid='${v.sid}';RP.d='${v.d}';RP.dirty=0;draw();scrollTo(0,0)"><b>${dd.getFullYear()}/${md(dd)}（${DW[dd.getDay()]}）</b>${all?`　<small>${esc(M.jobs[v.sid].n)}</small>`:''}　<small>${esc(v.w||'')}　経費${fmtY(exTotal(v))}円</small><br><small>${esc((v.c||'').replaceAll(RED,'').split('\n')[0].slice(0,40))}</small></button>`}).join('')+(a.length>100?'<div class="card">先頭の100件を表示しています。検索で絞り込んでください。</div>':'')}
 function saveRpt(){const f=readForm(),num=x=>(x===''||isNaN(parseFloat(x)))?null:Math.max(0,parseFloat(x));
   put('r',RP.sid+'_'+RP.d,{sid:RP.sid,d:RP.d,w:f.w,c:f.c.trim(),memo:f.memo.trim(),rem:f.rem.trim(),ex:f.ex.map(e=>({n:(e.n||'').trim(),q:num(e.q),u:num(e.u)})),u:Date.now()}).then(ok=>{if(ok!==false){RP.dirty=0;RP.dr=null;toast('保存しました')}})}
+async function delRpt(){const id=RP.sid+'_'+RP.d,r=M.r[id];if(!r)return;const d=prs(RP.d),nm=(M.jobs[RP.sid]||{}).n||'';
+  if(!await yes(`「${nm}」の${d.getFullYear()}/${md(d)}（${DW[d.getDay()]}）の日報を削除します。作業内容・メモ書き・経費もすべて消え、元に戻せません。よろしいですか？`,'削除する'))return;
+  RP.dirty=0;RP.dr=null;await rem('r',id);toast('日報を削除しました')}
 function openPv(){RP.dr=readForm();RP.pv=true;draw();scrollTo(0,0)}
 function rtxt(t){return String(t||'').split('\n').map(l=>l.startsWith(RED)?`<span class="rd">${esc(l.slice(RED.length))}</span>`:esc(l)).join('\n')}
 const RL=(n,h)=>Array.from({length:n-1},(_,i)=>`<i class="rl" style="top:${((i+1)*h).toFixed(2)}mm"></i>`).join('');
